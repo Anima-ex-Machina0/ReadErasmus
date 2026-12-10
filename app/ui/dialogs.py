@@ -6,9 +6,10 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QFontDatabase, QPixmap
-from PySide6.QtWidgets import (
+from app.qt_compat import QT_BACKEND
+from app.qt_compat.QtCore import Qt
+from app.qt_compat.QtGui import QFontDatabase, QPixmap
+from app.qt_compat.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
@@ -30,6 +31,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.config import (
+    APP_ARCH,
     APP_AUTHOR,
     APP_LICENSE,
     APP_NAME,
@@ -725,7 +727,7 @@ class AboutDialog(QDialog):
         meta_col = QVBoxLayout()
         meta_col.setSpacing(3)
 
-        title_lbl = QLabel(f"{APP_NAME} {APP_VERSION}")
+        title_lbl = QLabel(f"{APP_NAME} {APP_VERSION} ({APP_ARCH} · {QT_BACKEND})")
         title_lbl.setStyleSheet("font-size: 18px; font-weight: 700;")
         meta_col.addWidget(title_lbl)
 

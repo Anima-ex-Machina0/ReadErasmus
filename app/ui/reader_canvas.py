@@ -9,8 +9,9 @@ import time
 from collections import OrderedDict
 from dataclasses import dataclass
 
-from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import (
+from app.qt_compat import event_pos
+from app.qt_compat.QtCore import QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
+from app.qt_compat.QtGui import (
     QBrush,
     QColor,
     QCursor,
@@ -25,7 +26,7 @@ from PySide6.QtGui import (
     QPolygonF,
     QWheelEvent,
 )
-from PySide6.QtWidgets import (
+from app.qt_compat.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QInputDialog,
@@ -1387,7 +1388,7 @@ class ReaderCanvas(QWidget):
         self.setFocus()
         self.canvas_clicked.emit()
         if event.button() == Qt.MouseButton.LeftButton:
-            pos = event.position().toPoint()
+            pos = event_pos(event)
             self._press_pos = pos
             self._dragged = False
             self._popup_was_open_on_press = self._popup.isVisible()
@@ -1474,7 +1475,7 @@ class ReaderCanvas(QWidget):
             self.update()
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
-        pos = event.position().toPoint()
+        pos = event_pos(event)
         if self.edit_mode and self.active_tool != "select" and self._drawing_page >= 0:
             slot = next((s for s in self._page_slots if s.page_idx == self._drawing_page), None)
             if slot is not None:
@@ -1627,7 +1628,7 @@ class ReaderCanvas(QWidget):
                 self.update()
                 return
 
-            pos = event.position().toPoint()
+            pos = event_pos(event)
             was_drag = self._dragged
             self._selecting = False
             self._drag_scroll_timer.stop()
@@ -1668,7 +1669,7 @@ class ReaderCanvas(QWidget):
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
         """Double-clicking a word selects it; rapid clicks on empty page edges keep turning pages."""
         if event.button() == Qt.MouseButton.LeftButton:
-            pos = event.position().toPoint()
+            pos = event_pos(event)
             hit = self._hit_test_word(pos)
             if hit:
                 self._sel_anchor = hit

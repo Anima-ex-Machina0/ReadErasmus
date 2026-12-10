@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QByteArray, QSize, Qt
-from PySide6.QtGui import QIcon, QPainter, QPixmap
-from PySide6.QtSvg import QSvgRenderer
+from app.qt_compat.QtCore import QByteArray, QSize, Qt
+from app.qt_compat.QtGui import QIcon, QPainter, QPixmap
+from app.qt_compat.QtSvg import QSvgRenderer
 
 _SVGS: dict[str, str] = {
     "library": '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',

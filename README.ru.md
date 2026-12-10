@@ -4,14 +4,16 @@
 
 [![Лицензия: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
-[![Платформа: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-lightgrey.svg)](#установка-windows)
+[![Платформа: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64%20%7C%20ARM64%20%7C%20x86-lightgrey.svg)](#установка-windows)
 [![Языки: 15](https://img.shields.io/badge/UI%20languages-15%20(incl.%20RTL)-success.svg)](#локализация)
 
-**ReadErasmus** — открытое настольное приложение для Windows для чтения документов, управления локальной библиотекой книг и автономного OCR-распознавания сканов на базе Python и PySide6 (Qt).
+**ReadErasmus** — открытое настольное приложение для Windows для чтения документов, управления локальной библиотекой книг и автономного OCR-распознавания сканов на базе Python и Qt (`PySide6` для x64/ARM64, `PyQt5` для 32-bit x86).
 
 ---
 
-## Возможности (v1.2.0)
+## Возможности (v1.3.0)
+
+- **Мультиархитектурная поддержка Windows:** Нативные сборки для **Windows 64-bit (`x64`)**, **Windows ARM64 (`arm64`)** и **Windows 32-bit (`x86`)**, а также автоопределение архитектуры и ручной выбор версии прямо в установщике.
 
 - **Библиотека и читалка для всех основных форматов:** Поддержка `FB2`, `EPUB`, `PDF`, `DJVU`, `MOBI`, `DOCX`, `RTF`, `TXT`, `CBZ` и `CBR` с автоматическим извлечением обложек, редактированием метаданных, учётом прогресса чтения, коллекциями, тегами и автосканируемыми папками.
 - **Цитаты и закладки:** Цветовые выделения, заметки и закладки по всей библиотеке.
@@ -27,8 +29,9 @@
 
 Скачайте последний релиз со страницы [GitHub Releases](https://github.com/Anima-ex-Machina0/ReadErasmus/releases):
 
-- **`ReadErasmus_Setup.exe`** — графический установщик с выбором режима установки: стандартная установка в систему (ярлыки, ассоциации форматов, деинсталляция через Windows) или распаковка портативной версии.
-- **`ReadErasmus_Portable.zip`** — автономный портативный архив. Распакуйте в любую папку и запустите `ReadErasmus.exe` (не удаляйте маркер `portable.mode` рядом с exe-файлом).
+- **`ReadErasmus_Setup.exe`** — компактный универсальный установщик (~12 МБ, работает на 32-bit x86, 64-bit x64 и ARM64 Windows): автоматически определяет архитектуру вашей ОС, позволяет выбрать **x64 / ARM64 / x86** и устанавливает программу из локального архива либо загружает нужную сборку с GitHub Releases с проверкой SHA-256.
+- **`ReadErasmus_Setup_x64.exe` / `ReadErasmus_Setup_arm64.exe` / `ReadErasmus_Setup_x86.exe`** — автономные офлайн-установщики со встроенным пакетом для каждой архитектуры (интернет не требуется).
+- **`ReadErasmus_Portable_x64.zip` / `ReadErasmus_Portable_arm64.zip` / `ReadErasmus_Portable_x86.zip`** — портативные архивы. Распакуйте в любую папку и запустите `ReadErasmus.exe` (не удаляйте маркер `portable.mode` рядом с exe-файлом).
 
 ### Проверка контрольных сумм SHA-256
 
@@ -36,7 +39,7 @@
 
 ```powershell
 Get-FileHash .\ReadErasmus_Setup.exe -Algorithm SHA256
-Get-FileHash .\ReadErasmus_Portable.zip -Algorithm SHA256
+Get-FileHash .\ReadErasmus_Portable_x64.zip -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 
@@ -46,8 +49,8 @@ Get-Content .\SHA256SUMS.txt
 
 ### Требования
 
-- Windows 10/11 (64-bit)
-- Python 3.11 или 3.12
+- Windows 10/11 (`x64`, `ARM64` или `32-bit x86`)
+- Python 3.11 или 3.12 (разрядность Python должна соответствовать целевой архитектуре)
 
 ### Настройка окружения
 
@@ -58,7 +61,11 @@ cd ReadErasmus
 python -m venv .venv
 .venv\Scripts\activate
 
+# Для 64-bit x64 или ARM64 Windows:
 pip install -r requirements.txt
+# Или для 32-bit x86 Windows:
+# pip install -r requirements-x86.txt
+
 python packaging\fetch_tessdata.py
 ```
 
@@ -74,20 +81,21 @@ python main.py
 
 ## Сборка исполняемых файлов для Windows
 
-Установите зависимости сборки (`pyinstaller`, `PyYAML`), загрузите/проверьте OCR-модели и запустите сборщик:
+Установите зависимости сборки (`pyinstaller`, `PyYAML`) для вашей архитектуры (`requirements-dev.txt` для x64/ARM64 или `requirements-dev-x86.txt` для 32-bit x86), для `x86`/`arm64` соберите нативные библиотеки DjVuLibre из MSYS2 через `packaging/collect_msys2_djvu.py`, проверьте OCR-модели и запустите сборщик:
 
 ```powershell
 pip install -r requirements-dev.txt
 python packaging\fetch_tessdata.py
 python packaging\fetch_tessdata.py --check
-python packaging\build_release.py
+python packaging\build_release.py --build-universal-setup
 ```
 
 Либо запустите [`build_exe.bat`](build_exe.bat). Готовые файлы будут сохранены в папке `release/`:
 
-- `release/ReadErasmus_Setup.exe`
-- `release/ReadErasmus_Portable.zip`
-- `release/ReadErasmus_Portable/`
+- `release/ReadErasmus_Setup.exe` (универсальный установщик при ключе `--build-universal-setup`)
+- `release/ReadErasmus_Setup_<arch>.exe` (офлайн-установщик)
+- `release/ReadErasmus_Portable_<arch>.zip`
+- `release/ReadErasmus_Portable_<arch>/`
 - `release/SHA256SUMS.txt`
 
 ---

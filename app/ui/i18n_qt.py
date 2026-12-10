@@ -1,11 +1,12 @@
-"""PySide6 Qt translation and RTL layout direction integration."""
+"""Qt translation and RTL layout direction integration (PySide6 / PyQt5)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QLibraryInfo, QLocale, Qt, QTranslator
-from PySide6.QtWidgets import QApplication
+from app.qt_compat import get_qt_translations_dir
+from app.qt_compat.QtCore import QLocale, Qt, QTranslator
+from app.qt_compat.QtWidgets import QApplication
 
 from app.i18n import get_language, get_language_info, is_rtl
 
@@ -26,7 +27,7 @@ def apply_qt_locale(app: QApplication | None, lang_code: str | None = None) -> N
             pass
         app._qt_translator = None
 
-    trans_dir = Path(QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath))
+    trans_dir = get_qt_translations_dir()
     translator = QTranslator(app)
     loaded = False
     if trans_dir.is_dir():

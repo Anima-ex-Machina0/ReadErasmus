@@ -10,25 +10,70 @@ permissions:
   contents: write
 
 jobs:
-  release-windows:
-    runs-on: windows-latest
+  build:
+    name: Build (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            os: windows-latest
+            py_arch: x64
+            req_file: requirements-dev.txt
+            msys_env: ""
+            djvu_pkg: ""
+          - arch: x86
+            os: windows-latest
+            py_arch: x86
+            req_file: requirements-dev-x86.txt
+            msys_env: MINGW32
+            djvu_pkg: mingw-w64-i686-djvulibre
+          - arch: arm64
+            os: windows-11-arm
+            py_arch: arm64
+            req_file: requirements-dev.txt
+            msys_env: CLANGARM64
+            djvu_pkg: mingw-w64-clang-aarch64-djvulibre
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
+      - name: Set up Python 3.12 (${{ matrix.py_arch }})
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          architecture: ${{ matrix.py_arch }}
           cache: "pip"
           cache-dependency-path: |
             requirements.txt
             requirements-dev.txt
+            requirements-x86.txt
+            requirements-dev-x86.txt
 
-      - name: Install dependencies
+      - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          pip install -r ${{ matrix.req_file }}
+
+      - name: Set up MSYS2 DjVuLibre (${{ matrix.arch }})
+        if: matrix.msys_env != ''
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.msys_env }}
+          update: false
+          install: ${{ matrix.djvu_pkg }}
+
+      - name: Resolve MSYS2 bin directory (${{ matrix.arch }})
+        if: matrix.msys_env != ''
+        shell: msys2 {0}
+        run: |
+          echo "MSYS_BIN=$(cygpath -w "$MINGW_PREFIX/bin")" >> "$GITHUB_ENV"
+
+      - name: Collect native MSYS2 DjVuLibre DLLs (${{ matrix.arch }})
+        if: matrix.msys_env != ''
+        run: python packaging/collect_msys2_djvu.py --msys-bin "$env:MSYS_BIN" --out "app/bin/djvu/${{ matrix.arch }}"
 
       - name: Fetch and verify Tesseract tessdata models
         run: |
@@ -38,20 +83,58 @@ jobs:
       - name: Audit and verify 15 localization catalogs
         run: python packaging/i18n_tool.py --audit --verify
 
-      - name: Build Windows installer and portable release
-        run: python packaging/build_release.py
+      - name: Build Windows installer and portable release (${{ matrix.arch }})
+        if: matrix.arch != 'x86'
+        run: python packaging/build_release.py --arch ${{ matrix.arch }}
+
+      - name: Build x86 release + Universal smart installer
+        if: matrix.arch == 'x86'
+        run: python packaging/build_release.py --arch x86 --build-universal-setup
 
       - name: Verify built ReadErasmus.exe self-test and installer smoke test
         run: |
-          python -c "import json, pathlib, subprocess; subprocess.run(['dist/ReadErasmus/ReadErasmus.exe', '--self-test', '--self-test-out', 'self_test.json'], check=True); d = json.loads(pathlib.Path('self_test.json').read_text(encoding='utf-8')); keys = ('pymupdf_ok', 'qt_svg_ok', 'qt_network_ok', 'djvu_loaded', 'tessdata_ok', 'smart_ocr_ok', 'smart_toc_ok', 'windows_integration_ok', 'i18n_ok'); assert all(d.get(k) is True for k in keys), d; print('Self-test passed:', d)"
-          python -c "import subprocess; subprocess.run(['release/ReadErasmus_Setup.exe', '--gui-smoke-test', '--lang', 'en'], check=True); print('Setup GUI smoke test passed')"
+          python -c "import json, pathlib, subprocess; subprocess.run(['dist/ReadErasmus/ReadErasmus.exe', '--self-test', '--self-test-out', 'self_test.json'], check=True); d = json.loads(pathlib.Path('self_test.json').read_text(encoding='utf-8')); keys = ('pymupdf_ok', 'qt_svg_ok', 'qt_network_ok', 'djvu_loaded', 'tessdata_ok', 'smart_ocr_ok', 'smart_toc_ok', 'windows_integration_ok', 'i18n_ok'); assert all(d.get(k) is True for k in keys), d; assert d.get('arch') == '${{ matrix.arch }}', d; print('Self-test passed:', d)"
+          python -c "import subprocess; subprocess.run(['release/ReadErasmus_Setup_${{ matrix.arch }}.exe', '--gui-smoke-test', '--lang', 'en'], check=True); print('Offline setup GUI smoke test passed')"
+
+      - name: Verify Universal setup GUI smoke test
+        if: matrix.arch == 'x86'
+        run: |
+          python -c "import subprocess; subprocess.run(['release/ReadErasmus_Setup.exe', '--gui-smoke-test', '--lang', 'en'], check=True); print('Universal setup GUI smoke test passed')"
+
+      - name: Upload built artifacts (${{ matrix.arch }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.arch }}
+          path: |
+            release/ReadErasmus_Setup*.exe
+            release/ReadErasmus_Portable_${{ matrix.arch }}.zip
+
+  publish:
+    name: Publish Multi-Arch GitHub Release
+    needs: build
+    runs-on: windows-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Download all architecture build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: merged_release
+          merge-multiple: true
+
+      - name: Generate unified SHA256SUMS.txt
+        run: |
+          python -c "import hashlib, pathlib; d = pathlib.Path('merged_release'); order = ['ReadErasmus_Setup.exe', 'ReadErasmus_Setup_x64.exe', 'ReadErasmus_Setup_arm64.exe', 'ReadErasmus_Setup_x86.exe', 'ReadErasmus_Portable_x64.zip', 'ReadErasmus_Portable_arm64.zip', 'ReadErasmus_Portable_x86.zip']; files = [d / n for n in order if (d / n).is_file()]; lines = [f\"{hashlib.sha256(p.read_bytes()).hexdigest().lower()}  {p.name}\" for p in files]; (d / 'SHA256SUMS.txt').write_bytes(('\n'.join(lines) + '\n').encode('utf-8')); print('\n'.join(lines))"
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           files: |
-            release/ReadErasmus_Setup.exe
-            release/ReadErasmus_Portable.zip
-            release/SHA256SUMS.txt
+            merged_release/ReadErasmus_Setup.exe
+            merged_release/ReadErasmus_Setup_x64.exe
+            merged_release/ReadErasmus_Setup_arm64.exe
+            merged_release/ReadErasmus_Setup_x86.exe
+            merged_release/ReadErasmus_Portable_x64.zip
+            merged_release/ReadErasmus_Portable_arm64.zip
+            merged_release/ReadErasmus_Portable_x86.zip
+            merged_release/SHA256SUMS.txt

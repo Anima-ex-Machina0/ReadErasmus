@@ -13,10 +13,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QIcon
-from PySide6.QtNetwork import QLocalServer, QLocalSocket
-from PySide6.QtWidgets import QApplication, QCheckBox, QMessageBox
+from app.arch import get_process_arch
+from app.qt_compat import QT_BACKEND, configure_high_dpi
+from app.qt_compat.QtCore import Qt
+from app.qt_compat.QtGui import QIcon
+from app.qt_compat.QtNetwork import QLocalServer, QLocalSocket
+from app.qt_compat.QtWidgets import QApplication, QCheckBox, QMessageBox
 
 from app.config import (
     APP_EXEC_DIR,
@@ -58,6 +60,8 @@ def _run_self_test(out_path: str = "") -> int:
     """Verify bundled PyMuPDF, DjVuLibre, tessdata, QtSvg, QtNetwork, smart OCR/TOC, and paths."""
     report: dict = {
         "app_name": APP_NAME,
+        "arch": get_process_arch(),
+        "qt_backend": QT_BACKEND,
         "is_frozen": IS_FROZEN,
         "is_portable": IS_PORTABLE,
         "exec_dir": str(APP_EXEC_DIR),
@@ -78,7 +82,7 @@ def _run_self_test(out_path: str = "") -> int:
 
         report["pymupdf_ok"] = bool(pymupdf.__doc__ is not None or pymupdf.version)
 
-        from PySide6 import QtNetwork, QtSvg  # noqa: F401
+        from app.qt_compat import QtNetwork, QtSvg  # noqa: F401
 
         report["qt_svg_ok"] = True
         report["qt_network_ok"] = True
@@ -300,9 +304,7 @@ def main() -> int:
             return 0
 
     ensure_dirs()
-    QApplication.setHighDpiScaleFactorRoundingPolicy(
-        Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
-    )
+    configure_high_dpi()
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setOrganizationName(APP_ORG)

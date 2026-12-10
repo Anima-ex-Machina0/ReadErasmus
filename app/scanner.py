@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from PySide6.QtCore import QThread, Signal
+from app.qt_compat.QtCore import QThread, Signal
 
 from app.config import detect_book_format
 from app.database import LibraryDB

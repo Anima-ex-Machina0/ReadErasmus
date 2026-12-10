@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QFont, QTextCharFormat, QTextCursor, QTextDocument
-from PySide6.QtWidgets import (
+from app.qt_compat.QtCore import Qt, Signal
+from app.qt_compat.QtGui import QFont, QTextCharFormat, QTextCursor, QTextDocument
+from app.qt_compat.QtWidgets import (
     QComboBox,
     QFileDialog,
     QFrame,

@@ -5,6 +5,23 @@ All notable changes to **ReadErasmus** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-10
+
+### Added
+- Native support for **Windows ARM64 (`arm64`)** and **Windows 32-bit (`x86`)** alongside **Windows 64-bit (`x64`)**:
+  - Added pure-stdlib [`app/arch.py`](app/arch.py) for process & host Windows OS architecture detection (`IsWow64Process2` + env fallback), compatibility validation, and Program Files path resolution (`Program Files` vs `Program Files (x86)`).
+  - Added [`app/qt_compat.py`](app/qt_compat.py) supporting both **PySide6** (`x64` / `arm64`) and **PyQt5** (`x86`) across all 15 UI/engine modules without duplicating application code.
+  - Added [`requirements-x86.txt`](requirements-x86.txt) and [`requirements-dev-x86.txt`](requirements-dev-x86.txt), plus [`packaging/collect_msys2_djvu.py`](packaging/collect_msys2_djvu.py) to bundle native MSYS2 `MINGW32` (`x86`) and `CLANGARM64` (`arm64`) DjVuLibre toolchains in CI.
+- Added **Architecture / Version Selector** inside [`packaging/installer_gui.py`](packaging/installer_gui.py):
+  - Detects host Windows architecture automatically, lets users switch between `Windows 64-bit (x64)`, `Windows ARM64`, and `Windows 32-bit (x86)`, warns before incompatible installs, and updates default `Program Files` vs `Program Files (x86)` directories.
+  - Supports bundled offline installers (`ReadErasmus_Setup_<arch>.exe`), sibling portable archives (`ReadErasmus_Portable_<arch>.zip`), and the compact universal smart installer (`ReadErasmus_Setup.exe`) that downloads and SHA-256 verifies the selected architecture package from GitHub Releases.
+- Expanded `.github/workflows/ci.yml` and `.github/workflows/release.yml` into a 3-architecture matrix (`x64` on `windows-latest`, `x86` on `windows-latest`, and `arm64` on `windows-11-arm`) with unified `SHA256SUMS.txt` publishing.
+
+### Changed
+- Bumped application version from `1.2.0` to `1.3.0` across `app/config.py`, `app/__init__.py`, `packaging/installer_gui.py`, and `packaging/ReadErasmus.iss`.
+- `AboutDialog` and `--self-test` now report active runtime architecture (`x64`/`arm64`/`x86`) and Qt backend (`PySide6`/`PyQt5`).
+- Updated all 15 localization catalogs (`app/locales/*.json`) to 715 keys.
+
 ## [1.2.0] - 2026-12-10
 
 ### Added

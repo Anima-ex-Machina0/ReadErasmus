@@ -10,7 +10,8 @@ This document lists third-party components, libraries, binaries, and OCR languag
 
 | Component | Purpose | License | Upstream |
 | --- | --- | --- | --- |
-| **PySide6-Essentials** (Qt for Python) | Desktop GUI framework | LGPL-3.0-only / GPL-2.0-or-later / GPL-3.0-or-later | https://doc.qt.io/qtforpython-6/ |
+| **PySide6-Essentials** (Qt for Python, `x64` & `arm64`) | Desktop GUI framework (64-bit x64 / ARM64) | LGPL-3.0-only / GPL-2.0-or-later / GPL-3.0-or-later | https://doc.qt.io/qtforpython-6/ |
+| **PyQt5** (Riverbank Computing, `x86` 32-bit) | Desktop GUI framework (32-bit Windows builds) | **GNU GPL-3.0-only** | https://riverbankcomputing.com/software/pyqt/ |
 | **PyMuPDF** (`fitz`, Artifex Software) | PDF, EPUB, FB2, XPS, CBZ, MOBI rendering & text extraction | **GNU AGPL-3.0-only** (commercial dual-license available) | https://github.com/pymupdf/PyMuPDF |
 | **Pillow** | Image processing & DjVu cover/OCR frame handling | MIT-CMU (HPND) | https://python-pillow.org/ |
 | **NumPy** | Numerical image processing for OCR & page filtering | BSD-3-Clause | https://numpy.org/ |
@@ -36,7 +37,7 @@ ReadErasmus depends on **PyMuPDF** (`fitz`), which is distributed by Artifex Sof
 
 ## 3. Bundled Binaries (`app/bin/djvu/`)
 
-The Windows distribution bundles prebuilt DjVuLibre tools and their MinGW-w64 runtime DLLs so DjVu decoding, metadata/TOC inspection, and DjVu encoding work out of the box on Windows. These binaries are kept in the repository under `app/bin/djvu/` for reproducible source and CI builds.
+The Windows distribution bundles prebuilt DjVuLibre tools and their MinGW-w64 runtime DLLs so DjVu decoding, metadata/TOC inspection, and DjVu encoding work out of the box on Windows. Prebuilt `x64` binaries are kept in `app/bin/djvu/`, while native `x86` (`mingw-w64-i686-djvulibre`) and `arm64` (`mingw-w64-clang-aarch64-djvulibre`) builds are collected automatically from MSYS2 during CI/release builds via `packaging/collect_msys2_djvu.py`.
 
 | Files | Component | License | Upstream / Source Availability |
 | --- | --- | --- | --- |

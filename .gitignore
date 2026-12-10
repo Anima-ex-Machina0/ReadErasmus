@@ -22,9 +22,11 @@ lang.cfg
 portable.mode
 
 # Downloaded OCR traineddata models (~31 MB; fetched via packaging/fetch_tessdata.py)
-# Note: app/bin/djvu/, app/assets/, and app/locales/ remain tracked for reproducible builds.
+# Generated per-architecture MSYS2 DjVu staging dirs (tracked x64 binaries stay in app/bin/djvu/)
 app/bin/tessdata/*.traineddata
 !app/bin/tessdata/.gitkeep
+app/bin/djvu/x86/
+app/bin/djvu/arm64/
 
 # OS & editor files
 .DS_Store

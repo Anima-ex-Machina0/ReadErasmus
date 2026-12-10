@@ -5,8 +5,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtWidgets import (
+from app.qt_compat.QtCore import Qt, QTimer, Signal
+from app.qt_compat.QtWidgets import (
     QCheckBox,
     QComboBox,
     QFileDialog,

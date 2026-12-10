@@ -8,9 +8,9 @@ from typing import Any
 
 import numpy as np
 import pymupdf
-from PySide6.QtCore import QPoint, QSize, Qt, QThread, QTimer, Signal
-from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPen, QPixmap, QTransform
-from PySide6.QtWidgets import (
+from app.qt_compat.QtCore import QPoint, QSize, Qt, QThread, QTimer, Signal
+from app.qt_compat.QtGui import QColor, QIcon, QImage, QPainter, QPen, QPixmap, QTransform
+from app.qt_compat.QtWidgets import (
     QAbstractItemView,
     QFileDialog,
     QFrame,
@@ -109,7 +109,7 @@ class _ThumbnailWorker(QThread):
             tw = max(32, int(round(pw * scale)))
             th = max(32, int(round(ph * scale)))
             arr = np.ascontiguousarray(handle.render_page_rgb(idx, tw, th, crop_margins=False), dtype=np.uint8)
-            qimg = QImage(arr.data, tw, th, tw * 3, QImage.Format.Format_RGB888)
+            qimg = QImage(arr.tobytes(), tw, th, tw * 3, QImage.Format.Format_RGB888)
             return qimg.copy()
 
         # CBZ / fallback via BookDocument

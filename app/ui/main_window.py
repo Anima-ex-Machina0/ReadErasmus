@@ -5,9 +5,10 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, Qt
-from PySide6.QtGui import QDragEnterEvent, QDropEvent, QIcon, QKeySequence, QShortcut
-from PySide6.QtWidgets import (
+from app.qt_compat import event_pos, make_shortcut
+from app.qt_compat.QtCore import QEvent, Qt
+from app.qt_compat.QtGui import QDragEnterEvent, QDropEvent, QIcon, QKeySequence
+from app.qt_compat.QtWidgets import (
     QApplication,
     QFileDialog,
     QLineEdit,
@@ -39,7 +40,7 @@ class MiddleClickTabBar(QTabBar):
 
     def mouseReleaseEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.MiddleButton:
-            idx = self.tabAt(event.position().toPoint())
+            idx = self.tabAt(event_pos(event))
             if idx > 0:
                 self.tabCloseRequested.emit(idx)
                 return
@@ -120,23 +121,23 @@ class MainWindow(QMainWindow):
         self.tabs.tabBar().setTabButton(0, QTabBar.ButtonPosition.LeftSide, None)
 
     def _setup_shortcuts(self) -> None:
-        QShortcut(QKeySequence("Ctrl+O"), self, self._open_file_dialog)
-        QShortcut(QKeySequence("Ctrl+W"), self, self._close_current_tab)
-        QShortcut(QKeySequence("Ctrl+S"), self, self._shortcut_save)
-        QShortcut(QKeySequence("Ctrl+Z"), self, self._shortcut_undo)
-        QShortcut(QKeySequence("Ctrl+Y"), self, self._shortcut_redo)
-        QShortcut(QKeySequence("Ctrl+Shift+Z"), self, self._shortcut_redo)
-        QShortcut(QKeySequence("Ctrl+F"), self, self._shortcut_search)
-        QShortcut(QKeySequence("Ctrl+T"), self, self._shortcut_toc)
-        QShortcut(QKeySequence("Ctrl+B"), self, self._shortcut_bookmark)
-        QShortcut(QKeySequence("Ctrl+D"), self, self._shortcut_spread)
-        QShortcut(QKeySequence("Ctrl+Shift+S"), self, self._shortcut_scroll_mode)
-        QShortcut(QKeySequence("F11"), self, self.toggle_fullscreen)
-        QShortcut(QKeySequence("Escape"), self, self._exit_fullscreen_or_clear)
-        QShortcut(QKeySequence("Ctrl++"), self, lambda: self._shortcut_scale(1))
-        QShortcut(QKeySequence("Ctrl+="), self, lambda: self._shortcut_scale(1))
-        QShortcut(QKeySequence("Ctrl+-"), self, lambda: self._shortcut_scale(-1))
-        QShortcut(QKeySequence("Ctrl+0"), self, self._shortcut_scale_reset)
+        make_shortcut("Ctrl+O", self, self._open_file_dialog)
+        make_shortcut("Ctrl+W", self, self._close_current_tab)
+        make_shortcut("Ctrl+S", self, self._shortcut_save)
+        make_shortcut("Ctrl+Z", self, self._shortcut_undo)
+        make_shortcut("Ctrl+Y", self, self._shortcut_redo)
+        make_shortcut("Ctrl+Shift+Z", self, self._shortcut_redo)
+        make_shortcut("Ctrl+F", self, self._shortcut_search)
+        make_shortcut("Ctrl+T", self, self._shortcut_toc)
+        make_shortcut("Ctrl+B", self, self._shortcut_bookmark)
+        make_shortcut("Ctrl+D", self, self._shortcut_spread)
+        make_shortcut("Ctrl+Shift+S", self, self._shortcut_scroll_mode)
+        make_shortcut("F11", self, self.toggle_fullscreen)
+        make_shortcut("Escape", self, self._exit_fullscreen_or_clear)
+        make_shortcut("Ctrl++", self, lambda: self._shortcut_scale(1))
+        make_shortcut("Ctrl+=", self, lambda: self._shortcut_scale(1))
+        make_shortcut("Ctrl+-", self, lambda: self._shortcut_scale(-1))
+        make_shortcut("Ctrl+0", self, self._shortcut_scale_reset)
 
     def _active_reader(self) -> ReaderTab | None:
         w = self.tabs.currentWidget()

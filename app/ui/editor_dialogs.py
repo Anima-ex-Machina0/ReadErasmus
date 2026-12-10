@@ -7,8 +7,8 @@ import threading
 from pathlib import Path
 
 import pymupdf
-from PySide6.QtCore import Qt, QThread, Signal
-from PySide6.QtWidgets import (
+from app.qt_compat.QtCore import Qt, QThread, Signal
+from app.qt_compat.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,

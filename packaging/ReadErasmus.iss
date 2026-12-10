@@ -1,6 +1,6 @@
 ; Optional Inno Setup 6 recipe for ReadErasmus (Native install to Program Files)
 #define MyAppName "ReadErasmus"
-#define MyAppVersion "1.2.0"
+#define MyAppVersion "1.3.0"
 #define MyAppPublisher "Anima ex Machina"
 #define MyAppExeName "ReadErasmus.exe"
 

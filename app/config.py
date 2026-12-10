@@ -8,13 +8,15 @@ import os
 import sys
 from pathlib import Path
 
+from app.arch import get_process_arch
 from app.i18n import N_, tr
 
 APP_NAME = "ReadErasmus"
 APP_ORG = "ReadErasmus"
 APP_AUTHOR = "Anima ex Machina"
 APP_LICENSE = "GPL-3.0-or-later"
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.0"
+APP_ARCH = get_process_arch()
 APP_USER_MODEL_ID = "ReadErasmus.Desktop.1"
 
 IS_FROZEN: bool = bool(getattr(sys, "frozen", False))

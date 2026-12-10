@@ -612,10 +612,15 @@ def cleanup_legacy_readera_studio_install(
         # 7. Remove legacy installation directories if present and writable
         if remove_install_dirs:
             legacy_dirs: list[Path] = []
-            for env_var in ("ProgramFiles", "ProgramFiles(x86)"):
+            seen_dirs: set[str] = set()
+            for env_var in ("ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"):
                 base = os.environ.get(env_var)
                 if base:
-                    legacy_dirs.append(Path(base) / "ReadEra Studio")
+                    cand = Path(base) / "ReadEra Studio"
+                    key = os.path.normcase(str(cand))
+                    if key not in seen_dirs:
+                        seen_dirs.add(key)
+                        legacy_dirs.append(cand)
             local_app = os.environ.get("LOCALAPPDATA")
             if local_app:
                 legacy_dirs.append(Path(local_app) / "Programs" / "ReadEra Studio")

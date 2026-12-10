@@ -13,6 +13,7 @@ from typing import Any
 
 import numpy as np
 
+from app.arch import get_process_arch
 from app.config import PROJECT_ROOT
 from app.i18n import tr
 from app.models import SearchMatch, TocItem
@@ -77,6 +78,9 @@ def get_bundled_djvu_dir() -> Path:
         cand = Path(sys._MEIPASS) / "app" / "bin" / "djvu"
         if cand.exists():
             return cand
+    arch_cand = PROJECT_ROOT / "app" / "bin" / "djvu" / get_process_arch()
+    if (arch_cand / "libdjvulibre-21.dll").is_file():
+        return arch_cand
     cand_exec = PROJECT_ROOT / "app" / "bin" / "djvu"
     if cand_exec.exists():
         return cand_exec

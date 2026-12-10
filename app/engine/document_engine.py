@@ -16,7 +16,7 @@ from typing import Any
 import pymupdf
 import numpy as np
 from PIL import Image
-from PySide6.QtGui import QImage
+from app.qt_compat.QtGui import QImage
 
 from app.config import FIXED_LAYOUT_FORMATS, WINDOWS_FONTS_DIR, detect_book_format, get_available_fonts
 from app.engine.converters import docx_to_html, fb2_to_html, rtf_to_html, txt_to_html
@@ -42,7 +42,7 @@ def _pil_to_qimage(img: Image.Image) -> QImage:
 def _rgb_array_to_qimage(arr: np.ndarray) -> QImage:
     h, w, _ = arr.shape
     c_arr = np.ascontiguousarray(arr, dtype=np.uint8)
-    qimg = QImage(c_arr.data, w, h, w * 3, QImage.Format.Format_RGB888)
+    qimg = QImage(c_arr.tobytes(), w, h, w * 3, QImage.Format.Format_RGB888)
     return qimg.copy()
 
 

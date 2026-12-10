@@ -13,7 +13,7 @@ from typing import Any
 from urllib.parse import unquote
 
 from PIL import Image
-from PySide6.QtGui import QTextBlock, QTextDocument
+from app.qt_compat.QtGui import QTextBlock, QTextDocument
 
 from app.editor.annotations import make_note_sheet_pil
 from app.i18n import tr

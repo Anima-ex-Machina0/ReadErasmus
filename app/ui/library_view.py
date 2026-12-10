@@ -6,9 +6,9 @@ import os
 from collections import Counter
 from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtGui import QAction, QDragEnterEvent, QDropEvent, QPixmap
-from PySide6.QtWidgets import (
+from app.qt_compat.QtCore import QSize, Qt, Signal
+from app.qt_compat.QtGui import QAction, QDragEnterEvent, QDropEvent, QPixmap
+from app.qt_compat.QtWidgets import (
     QComboBox,
     QFileDialog,
     QFrame,
