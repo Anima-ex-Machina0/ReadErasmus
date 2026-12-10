@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Fetch and verify Tesseract tessdata models
+        run: |
+          python packaging/fetch_tessdata.py
+          python packaging/fetch_tessdata.py --check
+
+      - name: Compile Python sources
+        run: python -m compileall -q main.py app packaging
+
+      - name: Validate YAML workflows and templates
+        run: |
+          python -c "import pathlib, yaml; [yaml.safe_load(p.read_text(encoding='utf-8')) for p in pathlib.Path('.github').rglob('*.yml')]; print('YAML OK')"
+
+      - name: Audit and verify 15 localization catalogs
+        run: python packaging/i18n_tool.py --audit --verify
+
+      - name: Run headless MainWindow & AboutDialog i18n/RTL smoke test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        shell: pwsh
+        run: |
+          @'
+          import tempfile
+          from pathlib import Path
+          from PySide6.QtCore import Qt
+          from PySide6.QtWidgets import QApplication, QTabWidget, QTextEdit
+          from app.config import APP_VERSION
+          from app.database import LibraryDB
+          from app.i18n import set_language
+          from app.ui.dialogs import AboutDialog
+          from app.ui.i18n_qt import apply_qt_locale
+          from app.ui.main_window import MainWindow
+
+          assert APP_VERSION == "1.2.0", f"Unexpected version: {APP_VERSION}"
+          app = QApplication([])
+          with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+              db = LibraryDB(Path(tmp) / "test.db")
+              win = MainWindow(db=db)
+              for lang in ("ru", "en", "ar"):
+                  set_language(lang)
+                  apply_qt_locale(app, lang)
+                  if lang == "ar":
+                      assert app.layoutDirection() == Qt.LayoutDirection.RightToLeft
+                  else:
+                      assert app.layoutDirection() == Qt.LayoutDirection.LeftToRight
+                  dlg = AboutDialog(win)
+                  tabs = dlg.findChild(QTabWidget)
+                  assert tabs is not None and tabs.count() == 3
+                  lic_text = tabs.widget(1)
+                  assert isinstance(lic_text, QTextEdit)
+                  assert "GNU GENERAL PUBLIC LICENSE" in lic_text.toPlainText()
+                  notices_text = tabs.widget(2)
+                  assert isinstance(notices_text, QTextEdit)
+                  assert "PyMuPDF" in notices_text.toPlainText()
+                  dlg.close()
+              win.close()
+          print("HEADLESS SMOKE TEST OK")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run GUI installer smoke test (EN & AR)
+        run: |
+          python packaging/installer_gui.py --gui-smoke-test --lang en
+          python packaging/installer_gui.py --gui-smoke-test --lang ar

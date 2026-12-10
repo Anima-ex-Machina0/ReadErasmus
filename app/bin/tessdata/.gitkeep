@@ -1,0 +1,1 @@
+# OCR language models (`eng.traineddata`, `rus.traineddata`) are populated here by `python packaging/fetch_tessdata.py`.

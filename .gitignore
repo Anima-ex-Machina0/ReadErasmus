@@ -1,0 +1,36 @@
+# Python bytecode & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Build & release artifacts
+build/
+dist/
+release/
+*.spec
+
+# User runtime data & local state (never commit personal library data)
+data/
+*.db
+*.db-wal
+*.db-shm
+lang.cfg
+portable.mode
+
+# Downloaded OCR traineddata models (~31 MB; fetched via packaging/fetch_tessdata.py)
+# Note: app/bin/djvu/, app/assets/, and app/locales/ remain tracked for reproducible builds.
+app/bin/tessdata/*.traineddata
+!app/bin/tessdata/.gitkeep
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+*.tmp

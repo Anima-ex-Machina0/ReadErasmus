@@ -1,0 +1,57 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Fetch and verify Tesseract tessdata models
+        run: |
+          python packaging/fetch_tessdata.py
+          python packaging/fetch_tessdata.py --check
+
+      - name: Audit and verify 15 localization catalogs
+        run: python packaging/i18n_tool.py --audit --verify
+
+      - name: Build Windows installer and portable release
+        run: python packaging/build_release.py
+
+      - name: Verify built ReadErasmus.exe self-test and installer smoke test
+        run: |
+          python -c "import json, pathlib, subprocess; subprocess.run(['dist/ReadErasmus/ReadErasmus.exe', '--self-test', '--self-test-out', 'self_test.json'], check=True); d = json.loads(pathlib.Path('self_test.json').read_text(encoding='utf-8')); keys = ('pymupdf_ok', 'qt_svg_ok', 'qt_network_ok', 'djvu_loaded', 'tessdata_ok', 'smart_ocr_ok', 'smart_toc_ok', 'windows_integration_ok', 'i18n_ok'); assert all(d.get(k) is True for k in keys), d; print('Self-test passed:', d)"
+          python -c "import subprocess; subprocess.run(['release/ReadErasmus_Setup.exe', '--gui-smoke-test', '--lang', 'en'], check=True); print('Setup GUI smoke test passed')"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release/ReadErasmus_Setup.exe
+            release/ReadErasmus_Portable.zip
+            release/SHA256SUMS.txt

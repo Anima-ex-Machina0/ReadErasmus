@@ -1,0 +1,67 @@
+name: Bug Report
+description: Report a bug or crash in ReadErasmus
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Please fill out the details below so we can reproduce it reliably.
+
+  - type: input
+    id: version
+    attributes:
+      label: ReadErasmus Version
+      description: Found in the About & License dialog or installer title
+      placeholder: "e.g., 1.2.0 (Installed / Portable / Source)"
+    validations:
+      required: true
+
+  - type: input
+    id: windows-version
+    attributes:
+      label: Windows Version & Architecture
+      placeholder: "e.g., Windows 11 24H2 x64"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ui-language
+    attributes:
+      label: UI Language
+      options:
+        - Auto (Windows system language)
+        - English (en)
+        - Русский (ru)
+        - العربية (ar - RTL)
+        - Other (specify below)
+    validations:
+      required: false
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Document format (PDF/DJVU/FB2/EPUB/etc.) and exact UI/OCR actions taken.
+      value: |
+        1. Open ReadErasmus
+        2. ...
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error Output / Screenshots
+      description: Paste any console output, traceback, or relevant details (avoid personal file paths if sensitive).
+    validations:
+      required: false
