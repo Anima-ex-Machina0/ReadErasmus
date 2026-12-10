@@ -126,8 +126,36 @@ jobs:
           merge-multiple: true
 
       - name: Generate unified SHA256SUMS.txt
+        shell: pwsh
         run: |
-          python -c "import hashlib, pathlib; d = pathlib.Path('merged_release'); order = ['ReadErasmus_Setup.exe', 'ReadErasmus_Setup_x64.exe', 'ReadErasmus_Setup_arm64.exe', 'ReadErasmus_Setup_x86.exe', 'ReadErasmus_Portable_x64.zip', 'ReadErasmus_Portable_arm64.zip', 'ReadErasmus_Portable_x86.zip']; files = [d / n for n in order if (d / n).is_file()]; lines = [f\"{hashlib.sha256(p.read_bytes()).hexdigest().lower()}  {p.name}\" for p in files]; (d / 'SHA256SUMS.txt').write_bytes(('\n'.join(lines) + '\n').encode('utf-8')); print('\n'.join(lines))"
+          @'
+          import hashlib
+          from pathlib import Path
+
+          d = Path("merged_release")
+          order = [
+              "ReadErasmus_Setup.exe",
+              "ReadErasmus_Setup_x64.exe",
+              "ReadErasmus_Setup_arm64.exe",
+              "ReadErasmus_Setup_x86.exe",
+              "ReadErasmus_Portable_x64.zip",
+              "ReadErasmus_Portable_arm64.zip",
+              "ReadErasmus_Portable_x86.zip",
+          ]
+          files = [d / n for n in order if (d / n).is_file()]
+          assert len(files) == 7, f"Expected 7 release binaries, found {[p.name for p in files]}"
+          lines = []
+          for p in files:
+              h = hashlib.sha256()
+              with p.open("rb") as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(chunk)
+              lines.append(f"{h.hexdigest().lower()}  {p.name}")
+          out = "\n".join(lines) + "\n"
+          (d / "SHA256SUMS.txt").write_bytes(out.encode("utf-8"))
+          print(out.strip())
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
