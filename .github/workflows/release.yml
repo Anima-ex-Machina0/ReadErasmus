@@ -27,8 +27,8 @@ jobs:
             os: windows-latest
             py_arch: x86
             req_file: requirements-dev-x86.txt
-            msys_env: MINGW32
-            djvu_pkg: mingw-w64-i686-djvulibre
+            msys_env: ""
+            djvu_pkg: ""
           - arch: arm64
             os: windows-11-arm
             py_arch: arm64
@@ -74,6 +74,10 @@ jobs:
       - name: Collect native MSYS2 DjVuLibre DLLs (${{ matrix.arch }})
         if: matrix.msys_env != ''
         run: python packaging/collect_msys2_djvu.py --msys-bin "$env:MSYS_BIN" --out "app/bin/djvu/${{ matrix.arch }}"
+
+      - name: Fetch native 32-bit DjVuLibre DLLs (x86)
+        if: matrix.arch == 'x86'
+        run: python packaging/collect_msys2_djvu.py --fetch-x86 --out app/bin/djvu/x86
 
       - name: Fetch and verify Tesseract tessdata models
         run: |
